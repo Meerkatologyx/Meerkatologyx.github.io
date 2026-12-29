@@ -28,27 +28,27 @@ function build(s){
  const meta=text=>'<div class="meta">'+esc(text)+'</div>';
  const head=text=>'<h2 class="compact">'+esc(text)+'</h2>';
  const hasLinks=!s.missing&&unique;
- add('Watch history','cyan','coil star','<h2>You clocked</h2>'+num(n)+'<h2>video '+(n===1?'view':'views')+'.</h2>'+(hasLinks?'<p><strong>'+fmt(unique)+' distinct '+(unique===1?'video':'videos')+'</strong> and '+fmt(n-unique)+' repeat views.</p>':'')+meta(range));
+ add('Watch history','cyan','coil star','<h2>You clocked</h2>'+num(n)+'<h2>video '+(n===1?'view':'views')+'.</h2>'+(hasLinks?'<p><strong>'+fmt(unique)+' distinct '+(unique===1?'video':'videos')+'</strong> and '+fmt(n-unique)+' repeat '+(n-unique===1?'view':'views')+'.</p>':'')+meta(range));
  if(span>1)add('Longest streak','lime','heart ring',num(streak,streak===1?'day':'days')+dots+head(streak===span?'You didn’t miss a day.':'Your longest run.')+'<p>You watched TikTok on <strong>'+fmt(active)+' of '+fmt(span)+' days</strong>, averaging '+av+' views per calendar day.</p>');
  if(seconds>0){
   const big=seconds>=7200?num(Math.round(seconds/3600),'hours'):'<div class="big metric">'+duration(seconds)+'</div>';
   add('Estimated watch time','pink','heart star','<h2>About</h2>'+big+'<p>That’s roughly <strong>'+duration(seconds/span)+'</strong> per calendar day.</p>'+meta('Estimated from gaps of up to 2 minutes between views'));
   add('Longest day','lime','coil star',head(date(longest[0],'year'))+'<div class="big metric">'+duration(longest[1])+'</div><p>Your highest estimated watch time in a single day.</p>'+meta('Same two-minute cutoff'));
  }
- add('Peak hour','cyan','coil ring',head(ph+' was yours.')+chart+'<p><strong>'+fmt(hours[peak])+' views</strong> between '+ph+' and '+hour((peak+1)%24)+'.</p>'+meta(s.zone.replaceAll('_',' ')));
- if(span>1)add('Most views in a day','lime','heart star',head(date(biggest[0],'year'))+num(biggest[1],'views')+'<p>You averaged <strong>'+av+' views</strong> a day across your watch history.</p>');
+ add('Peak hour','cyan','coil ring',head(ph+' was yours.')+chart+'<p><strong>'+fmt(hours[peak])+(hours[peak]===1?' view':' views')+'</strong> between '+ph+' and '+hour((peak+1)%24)+'.</p>'+meta(s.zone.replaceAll('_',' ')));
+ if(span>1)add('Most views in a day','lime','heart star',head(date(biggest[0],'year'))+num(biggest[1],biggest[1]===1?'view':'views')+'<p>You averaged <strong>'+av+' views</strong> a day across your watch history.</p>');
  if(peakCount>1){
   add('On repeat','pink','coil star','<h2>One video.</h2>'+num(peakCount,'views')+'<p>This video appeared the most in your watch history.</p>'+(s.demo?meta('Demo data'):'<a class="primary" href="https://www.tiktokv.com/share/video/'+peakId+'/" target="_blank" rel="noopener noreferrer" id="revisit">'+icon('play')+'Open the TikTok</a>'));
  }
- if(activity.searches?.n)add('Search history','cyan','heart ring',queries.length?head('Back in the search bar.')+'<p>Your most repeated searches out of <strong>'+fmt(activity.searches.n)+'</strong>.</p>'+rows(queries,'list')+meta('Exact phrases · case ignored'):num(activity.searches.n)+'<h2>searches.</h2>');
+ if(activity.searches?.n)add('Search history','cyan','heart ring',queries.length?head('Back in the search bar.')+'<p>Your most repeated searches out of <strong>'+fmt(activity.searches.n)+'</strong>.</p>'+rows(queries,'list')+meta('Exact phrases · case ignored'):num(activity.searches.n)+'<h2>'+(activity.searches.n===1?'search.':'searches.')+'</h2>');
  if(comments.length&&comments[0][0].length<26){
    const [phrase,times]=comments[0];
    add('Comment section','lime','coil star','<h2>You said</h2><div class="big phrase" style="font-size:min('+(phrase.length>12?'7vw,9dvh':'11vw,14dvh')+')">“'+esc(phrase)+'”</div><h2>'+fmt(times)+' times.</h2><p>Your most repeated text comment.</p>');
  }
  if(counts.length)add('Your activity','pink','heart ring',head('Beyond the scroll.')+rows(counts,'total activity')+'<p class="fine">Totals from your export. See All stats for the dates covered.</p>');
- add('Your highlights','cyan','heart ring',head(s.demo?'Demo Wrapped':'Your '+year+' Wrapped')+'<p><strong>'+fmt(n)+' video views</strong> in '+fmt(active)+' active '+(active===1?'day':'days')+'</p>'+rows(recap,'total')+'<div class="actions"><button class="primary" id="saveCard">'+icon('save')+'Save recap card</button><button class="circle" id="again" aria-label="Replay Wrapped" title="Replay Wrapped">'+icon('repeat')+'</button></div>');
+ add('Your highlights','cyan','heart ring',head(s.demo?'Demo Wrapped':'Your '+year+' Wrapped')+'<p><strong>'+fmt(n)+(n===1?' video view':' video views')+'</strong> in '+fmt(active)+' active '+(active===1?'day':'days')+'</p>'+rows(recap,'total')+'<div class="actions"><button class="primary" id="saveCard">'+icon('save')+'Save recap card</button><button class="circle" id="again" aria-label="Replay Wrapped" title="Replay Wrapped">'+icon('repeat')+'</button></div>');
  lastSlide=stories.length-1;
- const watch=[['Total views',fmt(n)],...(hasLinks?[['Unique videos',fmt(unique)],['Repeat views',fmt(n-unique)]]:[]),['Active days',fmt(active)],['Daily average',av],['Longest streak',fmt(streak)+' days'],['Peak hour',ph],['Most views in a day',date(biggest[0],'year')+' · '+fmt(biggest[1])],...(longest?[['Estimated watch time',duration(seconds)],['Longest day (est.)',date(longest[0],'year')+' · '+duration(longest[1])]]:[])];
+ const watch=[['Total views',fmt(n)],...(hasLinks?[['Unique videos',fmt(unique)],['Repeat views',fmt(n-unique)]]:[]),['Active days',fmt(active)],['Daily average',av],['Longest streak',fmt(streak)+(streak===1?' day':' days')],['Peak hour',ph],['Most views in a day',date(biggest[0],'year')+' · '+fmt(biggest[1])],...(longest?[['Estimated watch time',duration(seconds)],['Longest day (est.)',date(longest[0],'year')+' · '+duration(longest[1])]]:[])];
  const groups=[['Watch history',watch],['Views by month',s.months.map(([k,v])=>[date(k,'month'),fmt(v)])]];
  if(names.length)groups.push(['Other activity',names.map(k=>{const a=activity[k];return [activityNames[k]+(Number.isFinite(a.from)?' · '+period(a.from,a.to):''),fmt(a.n)]})]);
  groups.push(['Views by hour',hours.map((v,h)=>[hour(h),fmt(v)])]);
@@ -184,7 +184,7 @@ async function makeCard(){
  line(stats.demo?'DEMO RECAP':'MY YEAR IN VIDEOS',224,36,'#19f5ee',540,'center','DM');
  ctx.save();ctx.translate(540,465);ctx.rotate(-.09);
  line('TikTok',0,174,'#fff',0);line('Wrapped',168,186,'#ff2859',0);ctx.restore();
- line(year,765,66,'#cbff16');line(fmt(stats.n),990,235);line('VIDEO VIEWS',1100,42,'#19f5ee',540,'center','DM');
+ line(year,765,66,'#cbff16');line(fmt(stats.n),990,235);line(stats.n===1?'VIDEO VIEW':'VIDEO VIEWS',1100,42,'#19f5ee',540,'center','DM');
  recap.forEach(([key,val],i)=>{let x=i%2?770:310,y=1250+Math.floor(i/2)*137;line(val,y,68,'#fff',x);line(key,y+48,34,'#cbff16',x,'center','DM')});
  line(period(stats.begin,stats.end),1720,36,'#fff',540,'center','DM');line('Watch history',1770,28,'#ddd',540,'center','DM');
  $('#card').src=$('#download').href=c.toDataURL('image/png');openDialog($('#poster'));
